@@ -5,14 +5,16 @@ const bodyParser = require("body-parser");
 const app = express();
 app.use(bodyParser.json());
 
-// 🔐 Service Account
-const serviceAccount = require("./serviceAccountKey.json");
+// 🔐 Service Account from ENV
+const serviceAccount = JSON.parse(
+  process.env.FIREBASE_SERVICE_ACCOUNT
+);
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
 });
 
-// 🔔 Send Notification (Chat Ready)
+// 🔔 Send Notification
 app.post("/send", async (req, res) => {
   const {
     token,
@@ -31,10 +33,7 @@ app.post("/send", async (req, res) => {
   try {
     const message = {
       token,
-      notification: {
-        title,
-        body,
-      },
+      notification: { title, body },
       android: {
         priority: "high",
         notification: {
@@ -63,7 +62,7 @@ app.get("/", (_, res) => {
   res.send("Vorza Notification Server Running 🚀");
 });
 
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log("🚀 Server running on port", PORT);
 });
